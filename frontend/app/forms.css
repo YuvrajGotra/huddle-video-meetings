@@ -1,0 +1,258 @@
+/* Dialogs and shared form fields */
+.dialog, .invite-card {
+  width: min(100% - 28px, 490px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 16px 64px #14213d21;
+}
+
+.dialog {
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+}
+
+.dialog::backdrop {
+  background: #121f3970;
+  backdrop-filter: blur(3px);
+}
+
+.dialog-inner, .invite-card {
+  position: relative;
+  padding: 30px;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+}
+
+.dialog-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+  border-radius: 13px;
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+.dialog h2, .invite-card h1 {
+  font-size: 25px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.dialog-description {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.meeting-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.meeting-form label {
+  display: block;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 570;
+}
+
+.meeting-form label small {
+  margin-left: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.meeting-form input, .meeting-form select, .meeting-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 7px;
+  padding: 10px 12px;
+  border: 1px solid #cdd4df;
+  border-radius: 9px;
+  background: white;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 420;
+}
+
+.meeting-form :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-tint);
+}
+
+.meeting-form textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.form-columns {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 14px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.dialog-inner > .dialog-actions {
+  margin-top: 24px;
+}
+
+.form-error, .form-hint {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.form-error {
+  color: #ac273f;
+}
+
+/* Meeting details and device preferences */
+.copy-field, .detail-time, .settings-info {
+  display: flex;
+  gap: 10px;
+}
+
+.copy-field {
+  margin-top: 7px;
+}
+
+.copy-field input {
+  margin: 0;
+}
+
+.detail-time {
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.detail-time svg, .settings-info svg {
+  flex: none;
+  color: var(--blue);
+}
+
+.settings-info {
+  margin-top: 24px;
+  font-size: 14px;
+}
+
+.settings-info p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+/* Guest invite */
+.invite-page {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 24px 12px;
+  background:
+    linear-gradient(to bottom, #fff9efaa, transparent 65%),
+    url("/alpine-lake.webp") center / cover no-repeat #ffe2c1;
+}
+
+.invite-card .detail-time {
+  margin-top: 12px;
+}
+
+.invite-card .full-button {
+  width: 100%;
+}
+
+.invite-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  color: var(--blue);
+  font-weight: 560;
+  font-size: 14px;
+}
+
+.invite-back:hover {
+  text-decoration: underline;
+}
+
+/* Feedback */
+.toast, .load-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  font-size: 14px;
+  font-weight: 530;
+}
+
+.toast {
+  position: fixed;
+  z-index: 2;
+  bottom: 24px;
+  right: 24px;
+  max-width: calc(100% - 48px);
+  padding: 6px 6px 6px 16px;
+  box-shadow: 0 6px 30px #1922371f;
+}
+
+.toast > svg {
+  flex: none;
+  color: #178060;
+}
+
+.load-error, .toast[role="alert"], .toast[role="alert"] > svg {
+  color: #a32339;
+}
+
+.load-error {
+  justify-content: space-between;
+  border-color: #f3cbd2;
+  background: #fff4f5;
+  margin-block: 16px;
+}
+
+@media (max-width: 520px) {
+  .dialog-inner, .invite-card {
+    padding: 20px;
+  }
+
+  .form-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .meeting-form input, .meeting-form select, .meeting-form textarea {
+    font-size: 16px;
+  }
+
+  .dialog-actions .button {
+    padding-inline: 12px;
+  }
+}

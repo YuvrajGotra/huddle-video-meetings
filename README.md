@@ -53,7 +53,7 @@ Open [localhost:3000](http://localhost:3000). The Next.js development server for
 4. Send a chat message from either window. From the host window, try **Mute all** and then end the meeting.
 5. Return to the dashboard and schedule a future meeting. Refresh and verify that the meeting appears in **Upcoming**. Use its invite to try joining by ID.
 
-Camera and microphone access require browser permission and a secure context. Localhost qualifies for development and the public deployment uses HTTPS. [MDN on media device permissions](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
+Camera and microphone access require browser permission and a secure context. Use localhost for development and HTTPS for public deployments. [MDN on media device permissions](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
 
 ## Stack and data model
 
@@ -76,8 +76,8 @@ Meeting links contain the meeting ID. The host capability is issued to the creat
 | `HUDDLE_DB_PATH` | FastAPI | `backend/data/huddle.sqlite3` in local development, `/var/lib/huddle/huddle.sqlite3` in Docker. |
 | `HUDDLE_ALLOWED_ORIGINS` | FastAPI | Optional comma-separated list of extra frontend origins for a split deployment. |
 | `HUDDLE_TRUST_LOCAL_PROXY` | FastAPI | Enabled in Docker to trust Next.js forwarding the browser’s host from loopback. |
-| `HUDDLE_API_ORIGIN` | Next.js | `http://127.0.0.1:8000` for the API and signaling rewrites. |
-| `NEXT_PUBLIC_WS_ORIGIN` | Next.js | Optional browser-visible origin override for WebSockets. Uses the page origin by default. |
+| `HUDDLE_API_ORIGIN` | Next.js | API and signaling rewrite target. Set before starting development or building for production. Docker uses the default `http://127.0.0.1:8000`. |
+| `NEXT_PUBLIC_WS_ORIGIN` | Next.js | Optional browser-visible WebSocket origin, set at build time. Defaults to the page origin. |
 | `NEXT_PUBLIC_TURN_URL`, `NEXT_PUBLIC_TURN_USERNAME`, `NEXT_PUBLIC_TURN_CREDENTIAL` | Next.js | Optional values for a TURN relay. Supply all three at build time to enable it. |
 
 The default ICE configuration uses a public STUN endpoint. Some combinations of NAT and firewall require a TURN relay for media to connect across networks. The `NEXT_PUBLIC_TURN_*` values appear in the browser bundle. Use credentials intended for client use and protect long-lived relay secrets server-side. [WebRTC connectivity and ICE](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Connectivity)
@@ -89,7 +89,7 @@ The demo uses one app replica and one Uvicorn worker, so attendees in the same r
 1. `frontend/components/dashboard.tsx` handles the three dashboard actions. The join and scheduling forms live in `meeting-forms.tsx`.
 2. `backend/app/main.py` defines the API routes. `repository.py` reads and writes the tables in `schema.sql`.
 3. On entry, the browser receives a participant token. `frontend/lib/use-room.ts` uses it to open the room WebSocket, and `backend/app/rooms.py` manages presence and checks host permissions.
-4. `frontend/lib/room-signaling.ts` exchanges WebRTC connection details over the WebSocket. Once connected, the browsers send audio and video to each other directly.
+4. `frontend/lib/room-signaling.ts` exchanges WebRTC connection details over the WebSocket. The browsers send media directly or through a TURN relay when configured and needed.
 
 ## Deploy
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import "./dashboard.css";
+import "./forms.css";
 
 export const metadata: Metadata = {
   title: { default: "Huddle — Meeting workspace", template: "%s · Huddle" },

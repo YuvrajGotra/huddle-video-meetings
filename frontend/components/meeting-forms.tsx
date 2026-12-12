@@ -46,8 +46,8 @@ export function ScheduleForm({ onSubmit, onClose, busy, error }: {
   }
 
   return <form className="meeting-form" onSubmit={submit}>
-    <label>Meeting title<input name="title" placeholder="e.g. Team planning" maxLength={100} autoFocus required /></label>
-    <label>Description <small>Optional</small><textarea name="description" placeholder="Add an agenda or notes for your meeting" maxLength={1000} rows={3} /></label>
+    <label>Meeting title<input name="title" placeholder="e.g. Team planning" maxLength={100} required /></label>
+    <label>Description <small>Optional</small><textarea name="description" placeholder="Add an agenda or notes for your meeting" maxLength={2000} rows={3} /></label>
     <div className="form-columns">
       <label>Date and time<input name="when" type="datetime-local" min={toLocalInput(now)} defaultValue={toLocalInput(nextHour)} required /></label>
       <label>Duration<select name="duration" defaultValue="30">

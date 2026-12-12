@@ -5,13 +5,19 @@ import {
   PhoneOff, Send, Users, Video, VideoOff, X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type FormEvent, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { copyText, formattedId, makeInviteUrl, type JoinResponse } from "../lib/api";
 import type { Participant } from "../lib/room-signaling";
 import { useRoom } from "../lib/use-room";
 import styles from "./meeting-room.module.css";
 
-const colors = ["#7562bd", "#297a70", "#3874c2", "#9f5a61", "#90632b"];
+const avatarColors = [
+  { backgroundColor: "#e0d3ee", color: "#413358" },
+  { backgroundColor: "#c1ddcf", color: "#244637" },
+  { backgroundColor: "#c8daed", color: "#30475e" },
+  { backgroundColor: "#eccbc8", color: "#563330" },
+  { backgroundColor: "#eed9b6", color: "#524126" },
+];
 type Panel = "participants" | "chat";
 type DialogState = "invite" | "leave" | { participant: Participant };
 
@@ -43,6 +49,8 @@ function ConnectedRoom({ meetingId, session }: { meetingId: string; session: Joi
   const shell = useRef<HTMLElement>(null);
   const chatEnd = useRef<HTMLDivElement>(null);
   const inviteInput = useRef<HTMLInputElement>(null);
+  const panelTitle = useRef<HTMLHeadingElement>(null);
+  const panelTrigger = useRef<HTMLButtonElement | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [chatDraft, setChatDraft] = useState("");
@@ -66,6 +74,10 @@ function ConnectedRoom({ meetingId, session }: { meetingId: string; session: Joi
   }, [panel, room.messages.length]);
 
   useEffect(() => {
+    if (panel) panelTitle.current?.focus();
+  }, [panel]);
+
+  useEffect(() => {
     if (room.status === "removed" || room.status === "ended" || room.status === "invalid") {
       sessionStorage.removeItem(`huddle-room-session:${meetingId}`);
     }
@@ -76,8 +88,14 @@ function ConnectedRoom({ meetingId, session }: { meetingId: string; session: Joi
     router.replace(path);
   }
 
-  function togglePanel(next: Panel) {
-    setPanel((current) => current === next ? null : next);
+  function togglePanel(next: Panel, trigger: HTMLButtonElement) {
+    panelTrigger.current = trigger;
+    setPanel(panel === next ? null : next);
+  }
+
+  function closePanel() {
+    setPanel(null);
+    panelTrigger.current?.focus();
   }
 
   function openInvite() {
@@ -157,10 +175,12 @@ function ConnectedRoom({ meetingId, session }: { meetingId: string; session: Joi
           </section>
 
           {panel && (
-            <aside className={styles.panel} aria-label={panel === "participants" ? "Participants" : "Meeting chat"}>
+            <aside className={styles.panel} id="room-panel" aria-labelledby="room-panel-title" onKeyDown={(event) => {
+              if (event.key === "Escape") closePanel();
+            }}>
               <header className={styles.panelHeader}>
-                <h2>{panel === "participants" ? `Participants (${people.length})` : "Meeting chat"}</h2>
-                <button className={styles.iconButton} onClick={() => setPanel(null)} aria-label="Close panel"><X size={18} /></button>
+                <h2 id="room-panel-title" ref={panelTitle} tabIndex={-1}>{panel === "participants" ? `Participants (${people.length})` : "Meeting chat"}</h2>
+                <button className={styles.iconButton} onClick={closePanel} aria-label="Close panel"><X size={18} /></button>
               </header>
               {panel === "participants" ? (
                 <>
@@ -223,10 +243,10 @@ function ConnectedRoom({ meetingId, session }: { meetingId: string; session: Joi
       {connected && <footer className={styles.toolbar} aria-label="Meeting controls">
         <div className={styles.tools}>
           <Tool label={room.microphone ? "Mute" : "Unmute"} onClick={() => void room.toggleDevice("audio")} disabled={room.pendingDevices.audio} off={!room.microphone}>{room.microphone ? <Mic /> : <MicOff />}</Tool>
-          <Tool label={room.camera ? "Stop video" : "Start video"} onClick={() => void room.toggleDevice("video")} disabled={room.pendingDevices.video} off={!room.camera}>{room.camera ? <Video /> : <VideoOff />}</Tool>
+          <Tool label={room.camera ? "Stop video" : "Start video"} compactLabel="Video" onClick={() => void room.toggleDevice("video")} disabled={room.pendingDevices.video} off={!room.camera}>{room.camera ? <Video /> : <VideoOff />}</Tool>
           <span className={styles.separator} />
-          <Tool label="Participants" onClick={() => togglePanel("participants")} pressed={panel === "participants"}><Users /><span className={styles.count} aria-hidden="true">{people.length}</span></Tool>
-          <Tool label="Chat" onClick={() => togglePanel("chat")} pressed={panel === "chat"}><MessageSquare /></Tool>
+          <Tool label="Participants" onClick={(event) => togglePanel("participants", event.currentTarget)} pressed={panel === "participants"}><Users /><span className={styles.count} aria-hidden="true">{people.length}</span></Tool>
+          <Tool label="Chat" onClick={(event) => togglePanel("chat", event.currentTarget)} pressed={panel === "chat"}><MessageSquare /></Tool>
           <Tool label="Invite" onClick={openInvite}><Link2 /></Tool>
         </div>
         <button className={styles.leave} onClick={() => setDialog("leave")}><PhoneOff size={17} /><span>Leave</span></button>
@@ -267,7 +287,7 @@ function ConnectedRoom({ meetingId, session }: { meetingId: string; session: Joi
 function Avatar({ name }: { name: string }) {
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase();
   const total = Array.from(name).reduce((sum, letter) => sum + (letter.codePointAt(0) ?? 0), 0);
-  return <span className={styles.avatar} style={{ backgroundColor: colors[total % colors.length] }} aria-hidden="true">{initials}</span>;
+  return <span className={styles.avatar} style={avatarColors[total % avatarColors.length]} aria-hidden="true">{initials}</span>;
 }
 
 function VideoTile({ participant, stream, local, muted, video }: {
@@ -286,20 +306,23 @@ function VideoTile({ participant, stream, local, muted, video }: {
   return <article className={styles.tile}>
     <video ref={player} autoPlay playsInline muted={local} data-visible={video && Boolean(stream)} data-local={local} />
     {(!video || !stream) && <div className={styles.tilePlaceholder}><Avatar name={participant.displayName} /></div>}
-    <div className={styles.tileName}>{muted ? <MicOff size={14} aria-label="Muted" /> : <Mic size={14} aria-label="Unmuted" />}<span>{participant.displayName}{local ? " (You)" : ""}</span>{participant.role === "host" && <small>Host</small>}</div>
+    <div className={styles.tileName} data-muted={muted}>{muted ? <MicOff size={14} aria-label="Muted" /> : <Mic size={14} aria-label="Unmuted" />}<span>{participant.displayName}{local ? " (You)" : ""}</span>{participant.role === "host" && <small>Host</small>}</div>
   </article>;
 }
 
-function Tool({ label, onClick, disabled, pressed, off, children }: {
+function Tool({ label, compactLabel, onClick, disabled, pressed, off, children }: {
   label: string;
-  onClick: () => void;
+  compactLabel?: string;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   disabled?: boolean;
   pressed?: boolean;
   off?: boolean;
   children: ReactNode;
 }) {
-  return <button className={styles.tool} onClick={onClick} disabled={disabled} aria-pressed={pressed} data-off={off} title={label}>
-    <span className={styles.toolIcon}>{children}</span><span>{label}</span>
+  return <button className={styles.tool} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={pressed} aria-controls={pressed ? "room-panel" : undefined} data-off={off} title={label}>
+    <span className={styles.toolIcon}>{children}</span>
+    <span className={compactLabel ? styles.fullLabel : undefined}>{label}</span>
+    {compactLabel && <span className={styles.compactLabel} aria-hidden="true">{compactLabel}</span>}
   </button>;
 }
 

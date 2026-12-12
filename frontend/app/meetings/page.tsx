@@ -3,6 +3,11 @@ import { Dashboard } from "@/components/dashboard";
 
 export const metadata: Metadata = { title: "Meetings" };
 
-export default function MeetingsPage() {
-  return <Dashboard meetingsPage />;
+export default async function MeetingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
+  const { view } = await searchParams;
+  return <Dashboard view={view === "recent" ? "recent" : "upcoming"} />;
 }

@@ -17,8 +17,10 @@ export function Dialog({ title, description, icon, children, onClose, busy }: {
 
   useEffect(() => {
     const element = dialog.current;
-    if (!element?.open) element?.showModal();
-    return () => element?.close();
+    if (!element) return;
+    element.showModal();
+    element.querySelector<HTMLInputElement>("input:not([readonly])")?.focus();
+    return () => element.close();
   }, []);
 
   return (
