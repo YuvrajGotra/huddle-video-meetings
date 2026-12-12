@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: huddle-meetings
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    numInstances: 1
+    disk:
+      name: huddle-data
+      mountPath: /var/lib/huddle
+      sizeGB: 1
