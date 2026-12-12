@@ -23,7 +23,7 @@ export function MeetingList({ meetings, upcoming, onDetails, onStart, onCopy, bu
     return <div className="list-empty">
       <span>{upcoming ? <CalendarDays size={21} /> : <Clock3 size={21} />}</span>
       <p>{upcoming ? "No upcoming meetings" : "No recent meetings"}</p>
-      <small>{upcoming ? "Scheduled meetings will appear here." : "Meetings you host or attend will appear here."}</small>
+      <small>{upcoming ? "Scheduled meetings will appear here." : "Meetings you create will appear here."}</small>
     </div>;
   }
 

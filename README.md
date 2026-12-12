@@ -84,6 +84,13 @@ The default ICE configuration uses a public STUN endpoint. Some combinations of 
 
 The demo uses one app replica and one Uvicorn worker, so attendees in the same room always reach the same in-memory signaling state. Each attendee establishes a WebRTC connection with every other attendee, which suits small meetings.
 
+## Follow a meeting through the code
+
+1. `frontend/components/dashboard.tsx` handles the three dashboard actions. The join and scheduling forms live in `meeting-forms.tsx`.
+2. `backend/app/main.py` defines the API routes. `repository.py` reads and writes the tables in `schema.sql`.
+3. On entry, the browser receives a participant token. `frontend/lib/use-room.ts` uses it to open the room WebSocket, and `backend/app/rooms.py` manages presence and checks host permissions.
+4. `frontend/lib/room-signaling.ts` exchanges WebRTC connection details over the WebSocket. Once connected, the browsers send audio and video to each other directly.
+
 ## Deploy
 
 ### Test the production container locally
